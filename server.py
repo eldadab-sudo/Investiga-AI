@@ -92,6 +92,19 @@ class H(SimpleHTTPRequestHandler):
             b=(ROOT/'web/index.html').read_bytes();self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b);return
         if p=='/api/cases':return self.out([{'id':k,'title':v['title'],'level':v['level'],'org':v['org'],'status':v['status'],'brief':v['brief']} for k,v in CASES.items()])
         if p=='/api/orgs':return self.out([{'org':k,'mandate':v['mandate'],'legal_basis':v['legal_basis'],'domains':v['domains'],'sources':v['sources']} for k,v in ORG_PROFILES.items()])
+        if p=='/interrogation-room.webp':
+            f=ROOT/'web'/'interrogation-room.webp'
+            if f.is_file():
+                b=f.read_bytes();self.send_response(200);self.send_header('Content-Type','image/webp');self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(b);return
+            return self.out({'error':'not found'},404)
+        if p.startswith('/logos/'):
+            name=p[len('/logos/'):]
+            # Only a plain file name from web/logos; no subpaths or traversal.
+            if name and '/' not in name and '\\' not in name and name.endswith('.png'):
+                f=(ROOT/'web'/'logos'/name).resolve()
+                if f.parent==(ROOT/'web'/'logos').resolve() and f.is_file():
+                    b=f.read_bytes();self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','public, max-age=86400');self.end_headers();self.wfile.write(b);return
+            return self.out({'error':'not found'},404)
         return super().do_GET()
     def do_POST(self):
         p=urlparse(self.path).path;b=self.body()
