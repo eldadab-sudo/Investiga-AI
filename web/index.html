@@ -29,6 +29,8 @@ header{
 }
 .brand-lockup{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;width:100%;direction:ltr;text-align:center}
 .brand-lockup .brand{font-size:27px;font-weight:800;letter-spacing:4px;line-height:1.1}
+.brand-a{color:#6f9be0}/* Israel-flag blue #0038b8, lightened for legibility on the dark navy header */
+.footer-note .brand-a{color:#0038b8}
 .brand-lockup .muted{width:100%;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#b9c9d6}
 .wrap{max-width:1100px;margin:auto;padding:26px calc(20px + var(--safe-right)) calc(36px + var(--safe-bottom)) calc(20px + var(--safe-left))}
 .hero{
@@ -268,7 +270,7 @@ ol.clean-list li{padding-inline-start:30px}
 <body>
 <header>
   <div class="brand-lockup">
-    <div class="brand">INVESTIGA</div>
+    <div class="brand" dir="ltr">INVESTIG<span class="brand-a">A</span></div>
     <span id="version" class="tag">...</span>
     <div class="muted">AI Investigation Simulator</div>
   </div>
@@ -455,7 +457,7 @@ ol.clean-list li{padding-inline-start:30px}
       </section>
     </div>
   </section>
-<div class="footer-note">INVESTIGA · סימולטור אימון — כל התרחישים פיקטיביים ואינם תיקים אמיתיים</div>
+<div class="footer-note"><span dir="ltr">INVESTIG<span class="brand-a">A</span></span> · סימולטור אימון — כל התרחישים פיקטיביים ואינם תיקים אמיתיים</div>
 </main>
 <script>
 let session=null,cases=[],profiles=[],training=[],selectedOrg=null,pickerOrg=null,selectedLevel='בינוני',activeCase=null;
