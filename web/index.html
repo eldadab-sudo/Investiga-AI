@@ -78,17 +78,17 @@ button.card p{margin:12px 0}
 .sheet-sub{margin:22px 0 10px;font-size:16.5px;font-weight:800;color:var(--navy)}
 /* Accordion headings: explanation revealed only on click */
 .acc-h{margin:0}
-.acc-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;margin:0;padding:10px 2px;background:none;border:0;color:var(--navy);font-size:20px;font-weight:800;line-height:1.3;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}
+.acc-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;margin:0;padding:10px 2px;background:none;border:0;color:var(--navy);font-size:20px;font-weight:800;line-height:1.3;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px;touch-action:manipulation}
 .acc-toggle::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
 .acc-toggle:hover{color:var(--primary)}
 .acc-toggle .acc-chevron{margin-inline-start:auto;flex:0 0 auto;width:30px;height:30px;border:1px solid var(--border-2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);transition:transform .2s ease,background .2s ease}
 .acc-toggle[aria-expanded="true"] .acc-chevron{transform:rotate(180deg);background:var(--panel-2);color:var(--navy)}
 .acc-toggle-sub{font-size:16.5px;min-height:48px;padding:8px 2px}
 .acc-toggle-sub::before{height:19px}
-.acc-panel{padding:4px 0 8px}
-.acc-panel[hidden]{display:none}
+.acc-panel{display:block;padding:4px 0 8px}
+.acc-panel[hidden]{display:none!important}
 .acc-panel.acc-open{animation:accIn .25s ease-out}
-@keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes accIn{from{opacity:0}to{opacity:1}}
 .acc-sub{border-top:1px solid var(--line)}
 .acc-sub:first-child{border-top:0}
 .sheet-section:has(>.acc-h),.sheet-section:has(>.acc-sub){padding:8px 0}
@@ -628,6 +628,25 @@ document.addEventListener('click',e=>{
   btn.setAttribute('aria-expanded',String(!open));
   panel.hidden=open;
   panel.classList.toggle('acc-open',!open);
+  if(!open){
+    /* Reveal must be visible: the last heading on a phone opens below the
+       fold, so scroll just enough to bring the panel into view without
+       pushing the heading under the sticky header. */
+    requestAnimationFrame(()=>{
+      const panelRect=panel.getBoundingClientRect();
+      if(panelRect.bottom<=window.innerHeight)return;
+      const header=document.querySelector('header');
+      const headerH=header?header.getBoundingClientRect().height:0;
+      const headingTop=btn.getBoundingClientRect().top;
+      const needed=panelRect.bottom-window.innerHeight+16;
+      const maxScroll=Math.max(0,headingTop-headerH-8);
+      const delta=Math.min(needed,maxScroll);
+      if(delta>0){
+        const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});
+      }
+    });
+  }
 });
 function chooseOrg(name){
   selectedOrg=name;pickerOrg=name;
