@@ -114,7 +114,9 @@ class H(SimpleHTTPRequestHandler):
             cid='gen_'+uuid.uuid4().hex[:12];CASES[cid]=c
             return self.out({'id':cid,'title':c['title'],'level':c['level'],'org':c['org'],'status':c['status'],'brief':c['brief']})
         if p=='/api/start':
-            cid=b.get('case','warehouse');c=CASES.get(cid,CASES['warehouse']);sid=str(uuid.uuid4());op=ai([{'role':'system','content':actor_prompt(c)},{'role':'user','content':'התרגיל מתחיל. אמור משפט פתיחה טבעי קצר בלבד.'}],120) or 'אני כאן. מה רצית לשאול אותי?';SESSIONS[sid]={'case':cid,'h':[{'role':'assistant','content':op}]};return self.out({'session':sid,'opening':op,'case':c['brief'],'person':c['person'],'status':c['status'],'legal':c['legal']})
+            cid=b.get('case');c=CASES.get(cid)
+            if not c:return self.out({'error':'התיק לא נמצא. יש ליצור תיק חדש.'},404)
+            sid=str(uuid.uuid4());op=ai([{'role':'system','content':actor_prompt(c)},{'role':'user','content':'התרגיל מתחיל. אמור משפט פתיחה טבעי קצר בלבד.'}],120) or 'אני כאן. מה רצית לשאול אותי?';SESSIONS[sid]={'case':cid,'h':[{'role':'assistant','content':op}]};return self.out({'session':sid,'opening':op,'case':c['brief'],'person':c['person'],'status':c['status'],'legal':c['legal']})
         if p=='/api/chat':
             s=SESSIONS.get(b.get('session'));m=str(b.get('message','')).strip()
             if not s or not m:return self.out({'error':'bad request'},400)
