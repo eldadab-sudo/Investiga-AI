@@ -76,6 +76,22 @@ button.card p{margin:12px 0}
 .sheet-h{display:flex;align-items:center;gap:11px;margin:0 0 14px;font-size:20px;font-weight:800;color:var(--navy);line-height:1.3}
 .sheet-h::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
 .sheet-sub{margin:22px 0 10px;font-size:16.5px;font-weight:800;color:var(--navy)}
+/* Accordion headings: explanation revealed only on click */
+.acc-h{margin:0}
+.acc-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;margin:0;padding:10px 2px;background:none;border:0;color:var(--navy);font-size:20px;font-weight:800;line-height:1.3;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}
+.acc-toggle::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
+.acc-toggle:hover{color:var(--primary)}
+.acc-toggle .acc-chevron{margin-inline-start:auto;flex:0 0 auto;width:30px;height:30px;border:1px solid var(--border-2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);transition:transform .2s ease,background .2s ease}
+.acc-toggle[aria-expanded="true"] .acc-chevron{transform:rotate(180deg);background:var(--panel-2);color:var(--navy)}
+.acc-toggle-sub{font-size:16.5px;min-height:48px;padding:8px 2px}
+.acc-toggle-sub::before{height:19px}
+.acc-panel{padding:4px 0 8px}
+.acc-panel[hidden]{display:none}
+.acc-panel.acc-open{animation:accIn .25s ease-out}
+@keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.acc-sub{border-top:1px solid var(--line)}
+.acc-sub:first-child{border-top:0}
+.sheet-section:has(>.acc-h),.sheet-section:has(>.acc-sub){padding:8px 0}
 .sheet-text{width:100%}
 .sheet-text p{margin:0;width:100%;font-size:16px;line-height:1.8;color:#2c3f50;text-align:justify;text-align-last:start;overflow-wrap:break-word}
 .sheet-text p+p{margin-top:10px}
@@ -238,6 +254,8 @@ ol.clean-list li{padding-inline-start:30px}
   .case-sheet{padding:2px 18px 22px}
   .sheet-section{padding:20px 0}
   .sheet-h{font-size:18.5px}
+  .acc-toggle{font-size:18.5px}
+  .acc-toggle-sub{font-size:16px}
   .sheet-text p{font-size:15.5px;line-height:1.75}
   .clean-list{grid-template-columns:minmax(0,1fr)}
   .clean-list li{font-size:15px}
@@ -264,6 +282,8 @@ ol.clean-list li{padding-inline-start:30px}
   button.card:active{transform:none}
   button.card{transition:none}
   .org-preview-enter{animation:none}
+  .acc-panel.acc-open{animation:none}
+  .acc-toggle .acc-chevron{transition:none}
 }
 </style>
 </head>
@@ -375,7 +395,7 @@ ol.clean-list li{padding-inline-start:30px}
           <p class="room-meta" id="roomMeta"></p>
         </div>
       </div>
-      <details class="case-details" open>
+      <details class="case-details">
         <summary>תקציר התיק והנחיות</summary>
         <div class="case-details-body">
           <h3 class="sheet-sub" style="margin-top:0" id="caseTitle"></h3>
@@ -412,7 +432,7 @@ ol.clean-list li{padding-inline-start:30px}
         </div>
       </div>
       <section class="sheet-section" aria-label="סיכום ההערכה">
-        <h3 class="sheet-h">סיכום</h3>
+        <h3 class="sheet-h keep-visible">סיכום</h3>
         <div class="score-row">
           <div><div class="score" id="overall">--</div><div class="score-label">ציון כולל</div></div>
           <p class="verdict" id="verdict"></p>
@@ -571,6 +591,44 @@ function cleanListHtml(items,ordered){
   const tag=ordered?'ol':'ul';
   return `<${tag} class="clean-list">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</${tag}>`;
 }
+/* Accordion headings: explanation hidden until its heading button is clicked */
+let accSeq=0;
+function accHtml(titleHtml,bodyHtml,sub=false,tag='h3'){
+  const id='accPanel'+(++accSeq);
+  return `<div class="acc-sub"><${tag} class="acc-h"><button type="button" class="acc-toggle${sub?' acc-toggle-sub':''}" aria-expanded="false" aria-controls="${id}"><span>${titleHtml}</span><span class="acc-chevron" aria-hidden="true">▾</span></button></${tag}><div class="acc-panel" id="${id}" hidden>${bodyHtml}</div></div>`;
+}
+function wrapAccordion(heading){
+  if(!heading||heading.dataset.acc)return;
+  const isSub=heading.classList.contains('sheet-sub');
+  const panel=document.createElement('div');
+  panel.className='acc-panel';panel.id='accPanel'+(++accSeq);panel.hidden=true;
+  const nodes=[];let n=heading.nextSibling;
+  while(n){
+    if(isSub&&n.nodeType===1&&n.tagName==='H4')break;
+    nodes.push(n);n=n.nextSibling;
+  }
+  nodes.forEach(x=>panel.appendChild(x));
+  heading.after(panel);
+  heading.classList.add('acc-h');heading.classList.remove('sheet-h','sheet-sub');
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='acc-toggle'+(isSub?' acc-toggle-sub':'');
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',panel.id);
+  btn.innerHTML=`<span>${heading.innerHTML}</span><span class="acc-chevron" aria-hidden="true">▾</span>`;
+  heading.innerHTML='';heading.appendChild(btn);heading.dataset.acc='1';
+}
+function initAccordions(){
+  document.querySelectorAll('.overview .sheet-h, #report .sheet-h:not(.keep-visible), #report .sheet-sub').forEach(wrapAccordion);
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.acc-toggle');
+  if(!btn)return;
+  const panel=$(btn.getAttribute('aria-controls'));
+  if(!panel)return;
+  const open=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',String(!open));
+  panel.hidden=open;
+  panel.classList.toggle('acc-open',!open);
+});
 function chooseOrg(name){
   selectedOrg=name;pickerOrg=name;
   if($('orgSelect').value!==name)$('orgSelect').value=name;
@@ -578,15 +636,19 @@ function chooseOrg(name){
   $('orgTitle').textContent=name;$('orgHeadingLogo').innerHTML=logoHtml(name,'lg');
   const p=profiles.find(x=>x.org===name)||{mandate:'',legal_basis:'',domains:[]};
   const t=training.find(x=>x.org===name)||{};
-  $('profile').innerHTML=`<h3 class="sheet-h">תחום וסמכות</h3>${paragraphsHtml(p.mandate)}<h4 class="sheet-sub">בסיס משפטי ציבורי</h4>${paragraphsHtml(p.legal_basis)}${(p.domains||[]).length?`<h4 class="sheet-sub">תחומי חקירה</h4>${cleanListHtml(p.domains,false)}`:''}`;
-  $('training').innerHTML=`<h3 class="sheet-h">DNA חקירתי של ${esc(name)}</h3>${paragraphsHtml(t.investigative_dna)}${(t.focus||[]).length?`<h4 class="sheet-sub">מה ייבחן בתרגיל</h4>${cleanListHtml(t.focus,true)}`:''}${(t.evidence||[]).length?`<h4 class="sheet-sub">חומרי חקירה אופייניים</h4>${cleanListHtml(t.evidence,false)}`:''}`;
+  $('profile').innerHTML=accHtml('תחום וסמכות',paragraphsHtml(p.mandate))
+    +accHtml('בסיס משפטי ציבורי',paragraphsHtml(p.legal_basis),true,'h4')
+    +((p.domains||[]).length?accHtml('תחומי חקירה',cleanListHtml(p.domains,false),true,'h4'):'');
+  $('training').innerHTML=accHtml(`DNA חקירתי של ${esc(name)}`,paragraphsHtml(t.investigative_dna))
+    +((t.focus||[]).length?accHtml('מה ייבחן בתרגיל',cleanListHtml(t.focus,true),true,'h4'):'')
+    +((t.evidence||[]).length?accHtml('חומרי חקירה אופייניים',cleanListHtml(t.evidence,false),true,'h4'):'');
   renderLevels();renderCases();scrollTo(0,0);
 }
 function renderLevels(){
   $('levels').innerHTML=['בסיסי','בינוני','מתקדם'].map(l=>`<button type="button" class="filter ${l===selectedLevel?'active':''}" data-level="${esc(l)}" aria-pressed="${l===selectedLevel}">${esc(l)}</button>`).join('');
   $('levels').querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
   const t=training.find(x=>x.org===selectedOrg)||{};
-  $('levelExplain').innerHTML=`<h4 class="sheet-sub" style="margin-top:0">מה דורשת רמת ${esc(selectedLevel)}</h4>${paragraphsHtml((t.level_dna||{})[selectedLevel]||'')}`;
+  $('levelExplain').innerHTML=accHtml(`מה דורשת רמת ${esc(selectedLevel)}`,paragraphsHtml((t.level_dna||{})[selectedLevel]||''),true,'h4');
 }
 function setLevel(l){selectedLevel=l;renderLevels();renderCases()}
 function renderCases(){
@@ -700,7 +762,7 @@ async function endCase(){
     $('critical').innerHTML=reportList(l.critical_issues,'לא זוהתה חריגה קריטית.');
     $('goodPractice').innerHTML=reportList(l.good_practice,'לא צוינה התנהלות תקינה מיוחדת.');
     const o=d.organization_assessment||{};
-    $('orgAssessment').innerHTML=`${o.organization?`<h4 class="sheet-sub" style="margin-top:0">${esc(o.organization)}</h4>`:''}${paragraphsHtml(o.summary||'')}${(o.focus||[]).length?`<h4 class="sheet-sub">מוקדי הבחינה של הגוף</h4>${cleanListHtml(o.focus,false)}`:''}`;
+    $('orgAssessment').innerHTML=`${o.organization?`<h4 class="sheet-sub" style="margin-top:0">${esc(o.organization)}</h4>`:''}${paragraphsHtml(o.summary||'')}${(o.focus||[]).length?accHtml('מוקדי הבחינה של הגוף',cleanListHtml(o.focus,false),true,'h4'):''}`;
     scrollTo(0,0);
   }catch(e){
     showError($('roomStatus'),e.message,endCase);
@@ -711,6 +773,7 @@ async function endCase(){
 $('input').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMsg();}
 });
+initAccordions();
 load();
 </script>
 </body>
