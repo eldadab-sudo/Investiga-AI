@@ -1,36 +1,799 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INVESTIGA</title><style>body{margin:0;font-family:Arial,sans-serif;background:#0d1721;color:#edf3f7}header{padding:24px 6vw;border-bottom:1px solid #263646;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:2px}.wrap{max-width:1100px;margin:auto;padding:36px 20px}.hero{padding:36px 0}.hero h1{font-size:clamp(34px,6vw,68px);margin:0 0 14px}.hero p{font-size:20px;color:#b7c5d1;max-width:760px;line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card,.panel{background:#142331;border:1px solid #2b4052;border-radius:18px;padding:20px}.card{cursor:pointer}.tag,.status{font-size:12px;padding:5px 8px;border:1px solid #476276;border-radius:999px;display:inline-block;color:#c9d8e2}.status{margin-top:8px;border-color:#8aa0b2;color:#fff}.btn{background:#e8eef2;color:#10202c;border:0;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer}.ghost{background:transparent;color:#d8e4ec;border:1px solid #496276}.muted{color:#91a4b4}.hidden{display:none!important}.step{margin:28px 0}.stephead{display:flex;justify-content:space-between;align-items:center;gap:12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filter{background:#142331;color:#cbd9e2;border:1px solid #3a5265;border-radius:999px;padding:9px 13px;cursor:pointer}.filter.active{background:#e8eef2;color:#10202c}.profile{margin:16px 0}.domains,.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.domain,.chip{font-size:12px;border:1px solid #3b566a;border-radius:999px;padding:6px 9px}.training{margin:14px 0;border-right:3px solid #91a4b4}.training h3{margin-top:0}.room{display:grid;grid-template-columns:290px 1fr;gap:18px}.chat{min-height:420px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:12px}.msg{padding:12px 15px;border-radius:14px;max-width:78%;line-height:1.55}.ai{background:#203345;align-self:flex-start}.me{background:#e8eef2;color:#10202c;align-self:flex-end}.composer{display:flex;gap:10px;margin-top:12px}.composer textarea{flex:1;min-height:70px;border-radius:12px;border:1px solid #3a5064;background:#0f1d29;color:white;padding:12px}.score{font-size:64px;font-weight:800}.legal-score{font-size:48px;font-weight:800}.bar{height:9px;background:#233545;border-radius:999px;overflow:hidden;margin:6px 0 14px}.fill{height:100%;background:#d9e4eb}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.alert,.ok{padding:10px 12px;border:1px solid #52697a;border-radius:10px;margin:8px 0}.org-card-top,.org-heading,.selected-org,.report-org{display:flex;align-items:center;gap:14px}.org-logo{width:62px;height:62px;border-radius:14px;background:#fff;object-fit:contain;padding:6px;box-sizing:border-box;flex:0 0 auto}.org-logo.sm{width:44px;height:44px;border-radius:10px}.org-logo.lg{width:78px;height:78px;border-radius:16px}.logo-fallback{width:62px;height:62px;border-radius:14px;background:#203345;border:1px solid #3b566a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;text-align:center;padding:6px;box-sizing:border-box;flex:0 0 auto}.logo-fallback.sm{width:44px;height:44px;border-radius:10px;font-size:11px}.logo-fallback.lg{width:78px;height:78px;border-radius:16px;font-size:16px}.org-card-top h3,.org-heading h2,.selected-org h2,.report-org h2{margin:0}.org-label{display:flex;flex-direction:column;gap:5px}.report-org{margin-bottom:14px}.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}@media(max-width:760px){.room,.report-grid{grid-template-columns:1fr}.room .side{order:2}.wrap{padding:24px 14px}.stephead{align-items:flex-start;flex-direction:column}.org-logo{width:54px;height:54px}.org-logo.lg{width:68px;height:68px}.logo-fallback{width:54px;height:54px}.logo-fallback.lg{width:68px;height:68px}}</style></head><body><header><div class="brand">INVESTIGA <span id="version" class="tag">...</span></div><div class="muted">AI Investigation Simulator</div></header><main class="wrap"><section id="home"><div class="hero"><div class="tag">TRAIN THE MIND BEHIND THE QUESTION</div><h1>עד כמה אתה באמת יודע לחקור?</h1><p>כל רשות מקבלת תרחישים בהתאם לייעודה ולסמכויות המוקנות לה בדין.</p></div><section id="orgStep"><h2>באיזה ארגון אתה חוקר?</h2><div id="orgs" class="grid"></div></section><section id="caseStep" class="hidden"><div class="stephead"><div id="orgHeading" class="org-heading"><div id="orgHeadingLogo"></div><h2 id="orgTitle"></h2></div><button class="btn ghost" onclick="backToOrgs()">החלף ארגון</button></div><div id="profile" class="panel profile"></div><div id="training" class="panel training"></div><h3>בחר רמת קושי</h3><div id="levels" class="filters"></div><div id="levelExplain" class="panel"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button id="generateBtn" class="btn" onclick="generateCase()">צור לי תרחיש חדש</button></div><div id="genStatus" class="muted"></div><h3>תיקים זמינים</h3><div id="cases" class="grid"></div></section></section><section id="room" class="hidden"><div class="room"><aside class="panel side"><div class="selected-org"><div id="roomLogo"></div><div><div class="tag" id="org"></div><div class="status" id="personStatus"></div></div></div><h2 id="caseTitle"></h2><p id="brief" class="muted"></p><hr style="border-color:#2b4052"><b>מעמד ומסגרת</b><p id="legalBrief" class="muted"></p><button class="btn" onclick="endCase()">סיים חקירה וקבל דוח</button></aside><section class="panel"><div id="chat" class="chat"></div><div class="composer"><textarea id="input" placeholder="כתוב את השאלה או התגובה שלך..."></textarea><button class="btn" onclick="sendMsg()">שלח</button></div></section></div></section><section id="report" class="hidden"><div class="hero"><div class="report-org"><div id="reportLogo"></div><div><div class="tag">INVESTIGATOR DNA</div><h2 id="reportOrgName"></h2></div></div><h1>דוח החקירה שלך</h1></div><div class="report-grid"><div class="panel"><div class="score" id="overall">--</div><h3 id="verdict"></h3><h3>Blind Spot</h3><p id="blind" class="muted"></p><button class="btn" onclick="location.reload()">פתח תיק חדש</button></div><div class="panel"><h3>ממדי ביצוע</h3><div id="dims"></div></div><div class="panel"><h3>Legal & Procedural Compliance</h3><div class="legal-score" id="legalScore">--</div><h4 id="legalStatus"></h4><div id="legalDims"></div></div><div class="panel"><h3>מדדי הארגון</h3><div id="orgAssessment"></div></div><div class="panel"><h3>חריגות / נקודות קריטיות</h3><div id="critical"></div><h3>התנהלות תקינה</h3><div id="goodPractice"></div></div><div class="panel"><h3>חוזקות</h3><div id="strengths"></div></div><div class="panel"><h3>מה נשאר על השולחן</h3><div id="missed"></div></div></div></section></main><script>
-let session=null,cases=[],profiles=[],training=[],selectedOrg=null,selectedLevel='בינוני',activeCase=null;
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10283d">
+<title>INVESTIGA</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#ffffff;--panel-2:#f7f9fb;
+  --navy:#10283d;--navy-2:#173650;
+  --border:#d5dde5;--border-2:#b9c6d2;--line:#e2e8ee;
+  --text:#17242f;--muted:#4d5f6f;--faint:#6b7d8c;
+  --accent:#9a7a3e;--primary:#1d4e79;--primary-hover:#173f63;
+  --ok:#1e7a4f;--danger:#9c2b1b;--danger-border:#d8a49a;--danger-bg:#fdf0ed;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;line-height:1.5}
+button{font:inherit}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7fb0dd;outline-offset:2px}
+button:disabled{opacity:.55;cursor:wait}
+header{
+  position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;
+  border-bottom:3px solid var(--accent);
+  padding:calc(14px + var(--safe-top)) calc(20px + var(--safe-right)) 14px calc(20px + var(--safe-left));
+}
+.brand-lockup{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;width:100%;direction:ltr;text-align:center}
+.brand-lockup .brand{font-size:27px;font-weight:800;letter-spacing:4px;line-height:1.1}
+.brand-a{color:#6f9be0}/* Israel-flag blue #0038b8, lightened for legibility on the dark navy header */
+.footer-note .brand-a{color:#0038b8}
+.brand-lockup .muted{width:100%;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#b9c9d6}
+.wrap{max-width:1100px;margin:auto;padding:26px calc(20px + var(--safe-right)) calc(36px + var(--safe-bottom)) calc(20px + var(--safe-left))}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;align-items:center;
+  padding:26px 24px;margin-bottom:28px;background:var(--panel);
+  border:1px solid var(--border);border-radius:10px;box-shadow:0 1px 3px rgba(16,40,61,.07);
+}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:12px 0 10px;line-height:1.2;font-weight:800;color:var(--navy)}
+.hero p{font-size:18px;color:var(--muted);max-width:720px;line-height:1.65;margin:0}
+.hero-visual{margin:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#0d1b29;line-height:0;box-shadow:0 8px 24px rgba(16,40,61,.14)}
+.hero-visual img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;display:block}
+.sec-title{display:flex;align-items:baseline;gap:10px;margin:26px 0 16px}
+.sec-title h2,.sec-title h3{margin:0;color:var(--navy)}
+.sec-title::after{content:"";flex:1;border-top:1px solid var(--border);transform:translateY(-4px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;box-shadow:0 1px 3px rgba(16,40,61,.06)}
+button.card{display:block;width:100%;min-height:44px;color:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s}
+button.card:hover{border-color:var(--border-2);box-shadow:0 3px 10px rgba(16,40,61,.10)}
+button.card:active{transform:translateY(1px)}
+button.card .cta{color:var(--primary);font-weight:700}
+button.card p{margin:12px 0}
+.tag,.status{
+  font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--border);display:inline-block;color:var(--navy);background:var(--panel-2)
+}
+.status{margin-top:8px;color:var(--primary)}
+.btn{background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:8px;padding:13px 18px;min-height:48px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--primary-hover)}
+.ghost{background:#fff;color:var(--navy);border:1px solid var(--border-2)}
+.ghost:hover{background:var(--panel-2)}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.stephead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filter{background:#fff;color:var(--navy);border:1px solid var(--border-2);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700}
+.filter.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.domains,.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.domain,.chip{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:6px 10px;background:var(--panel-2);color:var(--navy)}
+/* Case-selection sheet: one document, clean sections, no dense boxes/chips */
+.case-sheet{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 8px rgba(16,40,61,.07);padding:6px 30px 30px;margin-top:18px}
+.sheet-section{padding:24px 0;border-bottom:1px solid var(--line)}
+.sheet-section:last-child{border-bottom:0;padding-bottom:4px}
+.sheet-h{display:flex;align-items:center;gap:11px;margin:0 0 14px;font-size:20px;font-weight:800;color:var(--navy);line-height:1.3}
+.sheet-h::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
+.sheet-sub{margin:22px 0 10px;font-size:16.5px;font-weight:800;color:var(--navy)}
+/* Accordion headings: explanation revealed only on click */
+.acc-h{margin:0}
+.acc-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;margin:0;padding:10px 2px;background:none;border:0;color:var(--navy);font-size:20px;font-weight:800;line-height:1.3;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px;touch-action:manipulation}
+.acc-toggle::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
+.acc-toggle:hover{color:var(--primary)}
+.acc-toggle .acc-chevron{margin-inline-start:auto;flex:0 0 auto;width:30px;height:30px;border:1px solid var(--border-2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);transition:transform .2s ease,background .2s ease}
+.acc-toggle[aria-expanded="true"] .acc-chevron{transform:rotate(180deg);background:var(--panel-2);color:var(--navy)}
+.acc-toggle-sub{font-size:16.5px;min-height:48px;padding:8px 2px}
+.acc-toggle-sub::before{height:19px}
+.acc-panel{display:block;padding:4px 0 8px}
+.acc-panel[hidden]{display:none!important}
+.acc-panel.acc-open{animation:accIn .25s ease-out}
+@keyframes accIn{from{opacity:0}to{opacity:1}}
+.acc-sub{border-top:1px solid var(--line)}
+.acc-sub:first-child{border-top:0}
+.sheet-section:has(>.acc-h),.sheet-section:has(>.acc-sub){padding:8px 0}
+.sheet-text{width:100%}
+.sheet-text p{margin:0;width:100%;font-size:16px;line-height:1.8;color:#2c3f50;text-align:justify;text-align-last:start;overflow-wrap:break-word}
+.sheet-text p+p{margin-top:10px}
+.clean-list{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:34px}
+.clean-list li{position:relative;padding:9px 0;padding-inline-start:24px;font-size:15.5px;line-height:1.65;color:#2c3f50;border-bottom:1px solid var(--line);overflow-wrap:break-word}
+.clean-list li::before{content:"—";position:absolute;inset-inline-start:0;color:var(--accent);font-weight:800}
+ol.clean-list{counter-reset:cleanitem}
+ol.clean-list li::before{counter-increment:cleanitem;content:counter(cleanitem);top:10px;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+ol.clean-list li{padding-inline-start:30px}
+.level-picker{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border-2);border-radius:10px;overflow:hidden;background:#fff}
+.level-picker .filter{border:0;border-radius:0;min-height:52px;font-size:16px;background:#fff}
+.level-picker .filter+.filter{border-inline-start:1px solid var(--border)}
+.level-picker .filter.active{background:var(--navy);color:#fff}
+.level-explain{margin-top:18px}
+.case-card{display:flex;flex-direction:column;gap:4px;padding:20px 22px}
+.case-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.case-card-top .status{margin-top:0}
+.case-card h3{margin:10px 0 2px;font-size:20px;line-height:1.35;color:var(--navy)}
+.case-card .case-brief{margin:6px 0 14px;width:100%;font-size:15.5px;line-height:1.75;color:#2c3f50;text-align:justify;text-align-last:start}
+.case-card .cta{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+/* Investigation room + evaluation report: clean ordered sheets */
+.room-sheet,.report-sheet{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 8px rgba(16,40,61,.07);padding:6px 30px 30px}
+.room-head{display:flex;align-items:center;gap:18px;padding:24px 0 20px;border-bottom:1px solid var(--line);min-width:0}
+.room-head-logo{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:112px;height:88px;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(16,40,61,.08)}
+.room-head-logo .org-logo.lg{width:100%;height:100%;max-width:88px;max-height:72px;border:0;padding:0;object-fit:contain}
+.room-head-logo .logo-fallback.lg{width:100%;height:100%;border:0}
+.room-head-text{min-width:0}
+.room-kicker{font-size:13px;font-weight:800;letter-spacing:.6px;color:var(--accent)}
+.room-head h2{margin:4px 0 2px;font-size:26px;line-height:1.25;color:var(--navy);overflow-wrap:anywhere}
+.room-meta{margin:0;font-size:15.5px;line-height:1.7;color:var(--muted)}
+.case-details{border-bottom:1px solid var(--line)}
+.case-details summary{cursor:pointer;list-style:none;padding:18px 0;font-size:17px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:11px}
+.case-details summary::-webkit-details-marker{display:none}
+.case-details summary::before{content:"";flex:0 0 auto;width:4px;height:23px;border-radius:2px;background:var(--accent)}
+.case-details summary::after{content:"▾";margin-inline-start:auto;color:var(--muted);font-size:18px;transition:transform .15s}
+.case-details[open] summary::after{transform:rotate(180deg)}
+.case-details-body{padding:0 0 22px}
+.chat{display:flex;flex-direction:column;max-height:58dvh;overflow:auto;overscroll-behavior:contain;padding:6px 2px}
+.msg{width:100%;padding:16px 4px 16px 14px;border-bottom:1px solid var(--line);border-inline-start:4px solid var(--border-2)}
+.msg:last-child{border-bottom:0}
+.msg.me{border-inline-start-color:var(--accent);background:linear-gradient(90deg,transparent,rgba(154,122,62,.05))}
+.msg.ai{border-inline-start-color:var(--navy)}
+.msg.error{border-inline-start-color:var(--danger);background:var(--danger-bg);color:var(--danger)}
+.msg-speaker{font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--navy);margin-bottom:6px}
+.msg.me .msg-speaker{color:#7a5f2c}
+.msg.error .msg-speaker{color:var(--danger)}
+.msg-text{font-size:16px;line-height:1.8;color:#22384c;text-align:justify;text-align-last:start;white-space:pre-wrap;overflow-wrap:break-word}
+.msg.error .msg-text{color:var(--danger)}
+.composer{
+  display:flex;gap:10px;position:sticky;
+  bottom:calc(8px + var(--safe-bottom));background:var(--panel);padding:14px 0 calc(6px + var(--safe-bottom));
+  border-top:1px solid var(--line);
+}
+.composer textarea{
+  flex:1;min-width:0;min-height:56px;max-height:140px;resize:vertical;border-radius:8px;
+  border:1px solid var(--border-2);background:#fff;color:var(--text);padding:13px;font:inherit;font-size:16px;line-height:1.5;
+}
+.composer textarea::placeholder{color:var(--faint)}
+.composer .btn{align-self:flex-end;min-width:84px;min-height:56px}
+.composer-hint{font-size:12.5px;color:var(--faint);padding-bottom:4px}
+.room-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--line)}
+.score-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.score{font-size:64px;font-weight:800;line-height:1;color:var(--navy)}
+.score-label{font-size:14px;font-weight:800;letter-spacing:.5px;color:var(--accent)}
+.verdict{font-size:19px;font-weight:700;line-height:1.65;color:var(--navy);text-align:justify;text-align-last:start;margin:6px 0 0;flex:1;min-width:min(100%,280px)}
+.legal-score{font-size:46px;font-weight:800;line-height:1;color:var(--primary)}
+.dim-list{list-style:none;margin:0;padding:0}
+.dim-list li{padding:13px 0;border-bottom:1px solid var(--line)}
+.dim-list li:last-child{border-bottom:0}
+.dim-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:16px;color:var(--navy)}
+.dim-head b{font-weight:800}
+.dim-score{font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#e6ecf1;border-radius:999px;overflow:hidden;margin-top:8px}
+.fill{height:100%;background:var(--primary);border-radius:999px}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap}
+.report-actions .btn{flex:1;min-width:min(100%,200px)}
+.error-box{border:1px solid var(--danger-border);background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:14px;margin:12px 0;line-height:1.55}
+.error-box .btn{margin-top:10px}
+.loading{padding:18px 4px;color:var(--muted);font-size:15px}
+.org-card-top,.org-heading,.selected-org,.report-org{display:flex;align-items:center;gap:16px;min-width:0}
+.org-logo{width:84px;height:84px;border-radius:10px;background:#fff;border:1px solid var(--border);object-fit:contain;padding:8px;flex:0 0 auto}
+.org-logo.sm{width:56px;height:56px;border-radius:8px;padding:5px}
+.org-logo.lg{width:96px;height:96px}
+.logo-fallback{width:84px;height:84px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;text-align:center;padding:6px;flex:0 0 auto}
+.logo-fallback.sm{width:56px;height:56px;border-radius:8px;font-size:11px}
+.logo-fallback.lg{width:96px;height:96px;font-size:16px}
+.org-card-top h3,.org-heading h2,.selected-org h2,.report-org h2{margin:0;overflow-wrap:anywhere;color:var(--navy)}
+.org-label{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.report-org{margin-bottom:14px}
+.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.gen-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.footer-note{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--faint);text-align:center}
+/* Opening-screen overview of the system */
+.overview{margin:0 0 10px}
+.overview .clean-list strong{color:var(--navy)}
+.org-picker{max-width:760px;margin:0 auto;padding:22px}
+.org-picker-label{display:block;font-weight:800;color:var(--navy);margin-bottom:10px;font-size:16px}
+.select-wrap{position:relative}
+.select-wrap::after{content:"▾";position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);color:var(--navy);font-size:20px;pointer-events:none}
+.org-select{
+  width:100%;min-height:56px;font:inherit;font-size:17px;font-weight:700;color:var(--navy);
+  padding:14px 16px;padding-inline-end:46px;border:1px solid var(--border-2);border-radius:10px;
+  background:#fff;appearance:none;-webkit-appearance:none;cursor:pointer;
+}
+.org-select:disabled{opacity:.55;cursor:wait}
+.org-preview{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;
+  gap:16px;margin:18px 0;padding:22px 26px;min-width:0;text-align:start;
+  background:linear-gradient(180deg,#ffffff,var(--panel-2));
+  border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 8px rgba(16,40,61,.07);
+}
+.org-preview::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--navy))}
+.org-preview:empty{display:none}
+.org-preview-enter{animation:orgPreviewIn .28s ease-out}
+@keyframes orgPreviewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.org-preview-head{display:flex;align-items:center;gap:18px;min-width:0}
+.org-preview-logo{
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:128px;height:96px;
+  padding:10px 14px;background:#fff;
+  border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(16,40,61,.08);
+}
+.org-preview .org-logo.lg{width:100%;height:100%;max-width:100px;max-height:76px;border:0;padding:0;border-radius:6px;object-fit:contain}
+.org-preview .logo-fallback.lg{width:100%;height:100%;border:0}
+.org-preview-title{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.org-preview .tag{background:var(--navy);color:#fff;border-color:var(--navy);letter-spacing:.4px;font-size:12px;padding:3px 10px}
+.org-preview h3{margin:8px 0 0;font-size:25px;line-height:1.25;font-weight:800;color:var(--navy);overflow-wrap:anywhere;text-align:start}
+.org-preview-rule{width:52px;height:3px;border-radius:2px;background:var(--accent);margin-top:10px}
+.org-preview-mandate{width:100%;max-width:none}
+.org-preview-mandate p{margin:0;width:100%;font-size:16px;line-height:1.8;color:#2c3f50;text-align:justify;text-align-last:start;overflow-wrap:break-word}
+.org-preview-mandate p+p{margin-top:10px}
+.org-enter{width:100%;min-height:54px;font-size:17px}
+@media(max-width:760px){
+  .wrap{padding-top:16px;padding-inline:calc(14px + var(--safe-right)) calc(14px + var(--safe-left))}
+  .hero{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px 18px}
+  .hero-visual{max-height:215px}
+  .hero-visual img{height:215px;aspect-ratio:auto;object-position:55% 40%}
+  .hero p{font-size:17px}
+  .card,.panel{padding:16px}
+  .stephead{align-items:flex-start;flex-direction:column}
+  .stephead .btn{width:100%}
+  .gen-row .btn{width:100%}
+  .chat{max-height:52dvh}
+  .room-sheet,.report-sheet{padding:2px 18px 22px}
+  .room-head{gap:14px;padding:20px 0 16px}
+  .room-head-logo{width:92px;height:76px;padding:7px 9px}
+  .room-head h2{font-size:22px}
+  .msg-text{font-size:15.5px;line-height:1.75}
+  .room-actions .btn{width:100%}
+  .org-logo{width:72px;height:72px}
+  .org-logo.lg{width:84px;height:84px}
+  .logo-fallback{width:72px;height:72px}
+  .logo-fallback.lg{width:84px;height:84px}
+  .org-picker{padding:16px}
+  .org-preview{padding:18px;gap:14px}
+  .org-preview-head{gap:14px}
+  .org-preview-logo{width:104px;height:84px;padding:8px 10px;border-radius:10px}
+  .org-preview .org-logo.lg{max-width:84px;max-height:68px}
+  .org-preview h3{font-size:22px}
+  .org-preview-mandate p{font-size:15.5px;line-height:1.75}
+  .case-sheet{padding:2px 18px 22px}
+  .sheet-section{padding:20px 0}
+  .sheet-h{font-size:18.5px}
+  .acc-toggle{font-size:18.5px}
+  .acc-toggle-sub{font-size:16px}
+  .sheet-text p{font-size:15.5px;line-height:1.75}
+  .clean-list{grid-template-columns:minmax(0,1fr)}
+  .clean-list li{font-size:15px}
+  .case-card{padding:18px}
+  .brand-lockup .brand{font-size:23px;letter-spacing:3px}
+  header{padding-inline:calc(10px + var(--safe-right)) calc(10px + var(--safe-left))}
+  .score{font-size:52px}
+  .legal-score{font-size:40px}
+}
+@media(max-width:380px){
+  .grid{gap:12px}
+  .composer{gap:8px}
+  .composer .btn{min-width:64px;padding-inline:12px}
+  .hero h1{font-size:29px}
+  .org-logo{width:64px;height:64px}
+  .logo-fallback{width:64px;height:64px}
+  .org-preview{padding:16px 14px}
+  .org-preview-head{gap:12px}
+  .org-preview-logo{width:88px;height:76px;padding:7px 8px}
+  .org-preview .org-logo.lg{max-width:72px;max-height:62px}
+  .org-preview h3{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  button.card:active{transform:none}
+  button.card{transition:none}
+  .org-preview-enter{animation:none}
+  .acc-panel.acc-open{animation:none}
+  .acc-toggle .acc-chevron{transition:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-lockup">
+    <div class="brand" dir="ltr">INVESTIG<span class="brand-a">A</span></div>
+    <span id="version" class="tag">...</span>
+    <div class="muted">AI Investigation Simulator</div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="home">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="tag">מערכת אימון חקירות</div>
+        <h1>עד כמה אתה באמת יודע לחקור?</h1>
+        <p>כל רשות מקבלת תרחישים בהתאם לייעודה ולסמכויות המוקנות לה בדין.</p>
+      </div>
+        <figure class="hero-visual">
+          <img src="/interrogation-room.webp" alt="חדר חקירות: חוקר יושב מול נחקר ליד שולחן, עם מראה חד־כיוונית, מצלמת אבטחה, שעון קיר, מקליט ותיק חקירה" width="1600" height="900" fetchpriority="high" decoding="async">
+        </figure>
+    </div>
+    <section id="orgStep">
+      <section class="case-sheet overview" aria-labelledby="overviewTitle">
+        <section class="sheet-section">
+          <h2 class="sheet-h" id="overviewTitle">סימולטור אימון והכשרה לחוקרים</h2>
+          <div class="sheet-text">
+            <p>INVESTIGA הוא סימולטור אימון והכשרה לחוקרים ולמתלמדים בגופי מדינה שונים, שלהם סמכות חקירה לפי חוק. המערכת מאפשרת לתרגל ניהול חקירה בסביבה בטוחה ומבוקרת, מול דמות מגיבה ובתרחישים פיקטיביים, בלי לגעת בתיק אמיתי ובלי לסכן אדם, ראיה או הליך. במערכת 19 גופים חוקרים — גופי ביטחון ואכיפה לצד רשויות ויחידות חקירה אזרחיות — וכל תרגיל מותאם לסמכויות הגוף הנבחר, לתחומי החקירה שלו ולבסיס המשפטי הציבורי שממנו נגזרות סמכויותיו בחוק.</p>
+            <p>החקירה אינה רק רצף של שאלות. היא דורשת תכנון, הקשבה, הבחנה בין עובדה לפרשנות, בדיקת גרסאות מול ראיות, ושמירה מתמדת על גבולות הסמכות ועל זכויות הנחקר. הסימולטור נועד לחדד בדיוק את המיומנויות האלה: לבנות תמונת מצב מסודרת, לשאול שאלות שמקדמות את בירור האמת, לזהות מה חסר ומה אינו מתיישב, ולדעת מתי ללחוץ, מתי לעצור ומתי לשנות כיוון.</p>
+          </div>
+        </section>
+        <section class="sheet-section">
+          <h3 class="sheet-h">איך עובד התרגיל</h3>
+          <ol class="clean-list">
+            <li><strong>בחירת גוף חוקר —</strong> בוחרים את הגוף שבמסגרתו מתאמנים, וקוראים את תחום סמכותו ואת הבסיס המשפטי לפעולתו.</li>
+            <li><strong>בחירת רמת קושי —</strong> בסיסי, בינוני או מתקדם, בהתאם לניסיון ולמטרת האימון.</li>
+            <li><strong>קבלת תיק פיקטיבי —</strong> תקציר האירוע, מעמד הדמות שממול והמסגרת המשפטית והמקצועית של החקירה.</li>
+            <li><strong>ניהול החקירה —</strong> שואלים, מגיבים ומתמודדים עם דמות שמשיבה, מתחמקת, סותרת את עצמה או מפתיעה, כפי שקורה בחדר חקירות.</li>
+            <li><strong>סיום והערכה —</strong> עם סיום החקירה מתקבל דוח מפורט על איכות הביצוע, על נקודות החוזק ועל מה שנשאר פתוח.</li>
+          </ol>
+        </section>
+        <section class="sheet-section">
+          <h3 class="sheet-h">מה מתרגלים</h3>
+          <div class="sheet-text">
+            <p>התרגול מכוון לליבת עבודת החוקר: בניית גרסה ובחינתה, ניסוח שאלות פתוחות שמזמינות סיפור מלא לצד שאלות ממוקדות שסוגרות פרטים, איתור סתירות ופערים בין גרסאות, שימוש מושכל בראיות ובעיתוי הצגתן, וניהול נכון של זמן, רצף וסדר עדיפויות לאורך החקירה. לצד אלה נבחנים גם ההוגנות כלפי הנחקר, שמירת זכויותיו, האתיקה המקצועית וההקפדה שלא לחרוג מגבולות הסמכות שהחוק מקנה לגוף החוקר.</p>
+          </div>
+        </section>
+        <section class="sheet-section">
+          <h3 class="sheet-h">הערכה ומשוב</h3>
+          <div class="sheet-text">
+            <p>בסיום כל תרגיל מתקבל דוח הערכה שמפרק את הביצוע לממדים ברורים: איכות השאלות ורצף החקירה, כיסוי הנושאים המהותיים בתיק, הטיפול בראיות ובסתירות, וכן הוגנות, אתיקה ועמידה במסגרת המשפטית והמקצועית. ההערכה והמשוב נעשים בהתאם לסמכויות המוקנות בחוק לגוף הנבחר, ובוחנים גם את חוקיות פעולות החוקר, את ההקפדה על גבולות הסמכות ואת שמירת זכויות הנחקר. הדוח מצביע על חוזקות, על נקודות קריטיות ועל שאלות או כיווני חקירה שנשארו על השולחן, כדי שאפשר יהיה ללמוד מהתרגיל ולשפר את הביצוע בתרגיל הבא.</p>
+          </div>
+        </section>
+        <section class="sheet-section">
+          <h3 class="sheet-h">עקרונות המערכת</h3>
+          <ul class="clean-list">
+            <li>כל התרחישים, הדמויות והתיקים במערכת פיקטיביים לחלוטין ואינם מתארים תיקים או אנשים אמיתיים.</li>
+            <li>הסימולטור הוא כלי אימון והכשרה בלבד; הוא אינו תחליף להכשרה רשמית, להנחיות הגוף החוקר או לייעוץ משפטי.</li>
+            <li>כל תרגיל מותאם לסמכויות הגוף הנבחר, לתחומי החקירה שלו ולבסיס המשפטי שלו, מתוך הבנה שסמכות חקירה ניתנת בחוק ומוגבלת בחוק, ושהפעלתה חייבת להיות חוקית ובגבולות הסמכויות שהוקנו לגוף בחוק.</li>
+            <li>המטרה אינה "לנצח" את הנחקר, אלא לברר את האמת בדרך מקצועית, הוגנת ומבוססת ראיות.</li>
+          </ul>
+        </section>
+      </section>
+      <div class="sec-title"><h2>באיזה ארגון אתה חוקר?</h2></div>
+      <div id="homeStatus" aria-live="polite"></div>
+      <div class="panel org-picker">
+        <label class="org-picker-label" for="orgSelect">ארגון חוקר</label>
+        <div class="select-wrap">
+          <select id="orgSelect" class="org-select" aria-label="בחירת ארגון חוקר" disabled>
+            <option value="">טוען ארגונים…</option>
+          </select>
+        </div>
+        <div id="orgPreview" class="org-preview" aria-live="polite"></div>
+        <button type="button" id="enterOrgBtn" class="btn org-enter" onclick="enterSelectedOrg()" disabled>כניסה ליחידה ←</button>
+      </div>
+    </section>
+    <section id="caseStep" class="hidden">
+      <div class="stephead">
+        <div id="orgHeading" class="org-heading"><div id="orgHeadingLogo"></div><h2 id="orgTitle"></h2></div>
+        <button type="button" class="btn ghost" onclick="backToOrgs()">החלף ארגון</button>
+      </div>
+      <div class="case-sheet">
+        <section id="profile" class="sheet-section" aria-label="פרופיל הארגון"></section>
+        <section id="training" class="sheet-section" aria-label="אימון חקירתי"></section>
+        <section class="sheet-section" aria-label="רמת קושי ויצירת תרחיש">
+          <h3 class="sheet-h">רמת קושי</h3>
+          <div id="levels" class="level-picker" role="group" aria-label="רמת קושי"></div>
+          <div id="levelExplain" class="level-explain"></div>
+          <div class="gen-row"><button type="button" id="generateBtn" class="btn" onclick="generateCase()">צור לי תרחיש חדש</button></div>
+          <div id="genStatus" class="muted" aria-live="polite"></div>
+        </section>
+        <section class="sheet-section" aria-label="תיקים זמינים">
+          <h3 class="sheet-h">תיקים זמינים</h3>
+          <div id="caseStatus" aria-live="polite"></div>
+          <div id="cases" class="grid"></div>
+        </section>
+      </div>
+    </section>
+  </section>
+
+  <section id="room" class="hidden">
+    <div class="room-sheet">
+      <div class="room-head">
+        <div class="room-head-logo" id="roomLogo"></div>
+        <div class="room-head-text">
+          <div class="room-kicker">חדר חקירות · תיק פעיל</div>
+          <h2 id="org"></h2>
+          <p class="room-meta" id="roomMeta"></p>
+        </div>
+      </div>
+      <details class="case-details">
+        <summary>תקציר התיק והנחיות</summary>
+        <div class="case-details-body">
+          <h3 class="sheet-sub" style="margin-top:0" id="caseTitle"></h3>
+          <div id="brief"></div>
+          <h4 class="sheet-sub">מעמד ומסגרת משפטית</h4>
+          <div id="legalBrief"></div>
+          <div class="sheet-text" style="margin-top:12px"><p>נהל את החקירה בגבולות הסמכויות שהוקנו לגוף בחוק, תוך שמירה על חוקיות ההליך ועל זכויות הנחקר. בסיום, ההערכה והמשוב ייעשו בהתאם לסמכויות המוקנות בחוק לגוף הנבחר.</p></div>
+        </div>
+      </details>
+      <section class="sheet-section" aria-label="מהלך החקירה">
+        <h3 class="sheet-h">מהלך החקירה</h3>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <div class="composer">
+          <textarea id="input" rows="2" placeholder="כתוב את השאלה או התגובה שלך..." aria-label="השאלה או התגובה שלך"></textarea>
+          <button type="button" id="sendBtn" class="btn" onclick="sendMsg()">שלח</button>
+        </div>
+        <div class="composer-hint">Enter לשליחה · Shift+Enter לשורה חדשה</div>
+      </section>
+      <div id="roomStatus" aria-live="polite"></div>
+      <div class="room-actions">
+        <button type="button" id="endBtn" class="btn" onclick="endCase()">סיים חקירה וקבל דוח הערכה</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="report" class="hidden">
+    <div class="report-sheet">
+      <div class="room-head">
+        <div class="room-head-logo" id="reportLogo"></div>
+        <div class="room-head-text">
+          <div class="room-kicker">דוח הערכה ומשוב</div>
+          <h2 id="reportOrgName"></h2>
+          <p class="room-meta" id="reportMeta"></p>
+        </div>
+      </div>
+      <section class="sheet-section" aria-label="סיכום ההערכה">
+        <h3 class="sheet-h keep-visible">סיכום</h3>
+        <div class="score-row">
+          <div><div class="score" id="overall">--</div><div class="score-label">ציון כולל</div></div>
+          <p class="verdict" id="verdict"></p>
+        </div>
+        <h4 class="sheet-sub">נקודת עיוורון מרכזית</h4>
+        <div id="blind"></div>
+      </section>
+      <section class="sheet-section" aria-label="ממדי ביצוע">
+        <h3 class="sheet-h">ממדי ביצוע</h3>
+        <div id="dims"></div>
+      </section>
+      <section class="sheet-section" aria-label="חוקיות וגבולות סמכות">
+        <h3 class="sheet-h">חוקיות וגבולות סמכות</h3>
+        <div class="sheet-text"><p>ההערכה והמשוב נעשים בהתאם לסמכויות המוקנות בחוק לגוף הנבחר, ובוחנים את חוקיות פעולות החוקר, את ההקפדה על גבולות הסמכות ואת שמירת זכויות הנחקר.</p></div>
+        <div class="score-row" style="margin-top:16px">
+          <div><div class="legal-score" id="legalScore">--</div><div class="score-label">ציון חוקיות והליך</div></div>
+          <p class="verdict" id="legalStatus"></p>
+        </div>
+        <div id="legalDims" style="margin-top:8px"></div>
+        <h4 class="sheet-sub">חריגות ונקודות קריטיות</h4>
+        <div id="critical"></div>
+        <h4 class="sheet-sub">התנהלות תקינה</h4>
+        <div id="goodPractice"></div>
+      </section>
+      <section class="sheet-section" aria-label="הערכת הגוף החוקר">
+        <h3 class="sheet-h">הערכה לפי סמכויות הגוף החוקר</h3>
+        <div id="orgAssessment"></div>
+      </section>
+      <section class="sheet-section" aria-label="חוזקות">
+        <h3 class="sheet-h">חוזקות</h3>
+        <div id="strengths"></div>
+      </section>
+      <section class="sheet-section" aria-label="פערים והמלצות">
+        <h3 class="sheet-h">מה נשאר על השולחן — פערים והמלצות להמשך</h3>
+        <div id="missed"></div>
+      </section>
+      <section class="sheet-section" aria-label="המשך">
+        <div class="report-actions">
+          <button type="button" class="btn" onclick="backToCases()">תרגיל נוסף</button>
+          <button type="button" class="btn ghost" onclick="backToOrgsFromReport()">החלף גוף חוקר</button>
+        </div>
+      </section>
+    </div>
+  </section>
+<div class="footer-note"><span dir="ltr">INVESTIG<span class="brand-a">A</span></span> · סימולטור אימון — כל התרחישים פיקטיביים ואינם תיקים אמיתיים</div>
+</main>
+<script>
+let session=null,cases=[],profiles=[],training=[],selectedOrg=null,pickerOrg=null,selectedLevel='בינוני',activeCase=null;
+let sending=false,ending=false,starting=false;
 const $=id=>document.getElementById(id);
-const competitionSvg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="30" fill="white"/><g fill="#164f86"><path d="M55 63h86v12H55z"/><path d="M55 83h108v12H55z"/><path d="M55 103h130v12H55z"/><path d="M55 123h108v12H55z"/><path d="M55 143h86v12H55z"/></g><text x="120" y="190" text-anchor="middle" font-family="Arial" font-size="25" font-weight="700" fill="#164f86">רשות התחרות</text></svg>`);
 const ORG_LOGOS={
- 'משטרת ישראל':'https://commons.wikimedia.org/wiki/Special:FilePath/Emblem%20of%20Israel%20Police.svg',
- 'שב״כ':'https://www.marefa.org/w/images/thumb/c/c0/ShabakOfficialLogo.svg/1200px-ShabakOfficialLogo.svg.png',
- 'מצ״ח':'https://commons.wikimedia.org/wiki/Special:FilePath/%D7%A1%D7%9E%D7%9C%20%D7%94%D7%9E%D7%A9%D7%98%D7%A8%D7%94%20%D7%94%D7%A6%D7%91%D7%90%D7%99%D7%AA.png',
- 'אמ״ן':'https://commons.wikimedia.org/wiki/Special:FilePath/AmanLogo.svg',
- 'המוסד לביטוח לאומי':'https://commons.wikimedia.org/wiki/Special:FilePath/Bituah%20Leumi%20logo.png',
- 'רשות המסים':'https://www.pc.co.il/wp-content/uploads/2017/01/Rashut_HaMisim.600.jpg',
- 'רשות התחרות':competitionSvg,
- 'רשות ניירות ערך':'https://commons.wikimedia.org/wiki/Special:FilePath/Logo%20israel%20securities%20authority.png',
- 'הרשות להגנת הצרכן ולסחר הוגן':'https://upload.wikimedia.org/wikipedia/he/f/f6/%D7%94%D7%A8%D7%A9%D7%95%D7%AA_%D7%9C%D7%94%D7%92%D7%A0%D7%AA_%D7%94%D7%A6%D7%A8%D7%9B%D7%9F_%D7%95%D7%9C%D7%A1%D7%97%D7%A8_%D7%94%D7%95%D7%92%D7%9F.png',
- 'משרד החקלאות — פיצו״ח':'https://commons.wikimedia.org/wiki/Special:FilePath/%D7%A1%D7%9E%D7%9C%20%D7%94%D7%9E%D7%A9%D7%A8%D7%93.svg',
- 'מינהל הבטיחות והבריאות התעסוקתית':'https://pbs.twimg.com/profile_images/1746423650885009408/GQFlKq-K.jpg',
- 'המשטרה הירוקה':'https://www.marefa.org/w/images/thumb/2/28/Flag_of_the_Ministry_of_Environmental_Protection_%28Israel%29.svg/2560px-Flag_of_the_Ministry_of_Environmental_Protection_%28Israel%29.svg.png',
- 'רשות הטבע והגנים':'https://commons.wikimedia.org/wiki/Special:FilePath/Flag%20of%20Israel%20Nature%20and%20Parks%20Authority.svg',
- 'הרשות להגנת הפרטיות':'https://upload.wikimedia.org/wikipedia/he/thumb/d/d7/Privacy_Protection_Authority.svg/1280px-Privacy_Protection_Authority.svg.png'
+ 'משטרת ישראל':'/logos/police.png',
+ 'שב״כ':'/logos/shabak.png',
+ 'מצ״ח':'/logos/metzach.png',
+ 'אמ״ן':'/logos/aman.png',
+ 'המוסד לביטוח לאומי':'/logos/bituach-leumi.png',
+ 'רשות המסים':'/logos/tax-authority.png',
+ 'רשות התחרות':'/logos/competition-authority.png',
+ 'רשות ניירות ערך':'/logos/securities-authority.png',
+ 'הרשות להגנת הצרכן ולסחר הוגן':'/logos/consumer-protection.png',
+ 'משרד החקלאות — פיצו״ח':'/logos/agriculture-ministry.png',
+ 'מינהל הבטיחות והבריאות התעסוקתית':'/logos/safety-administration.png',
+ 'המשטרה הירוקה':'/logos/green-police.png',
+ 'רשות הטבע והגנים':'/logos/nature-parks.png',
+ 'הרשות להגנת הפרטיות':'/logos/privacy-authority.png',
+ 'המחלקה לחקירות שוטרים (מח״ש)':'/logos/mahash.png',
+ 'הרשות לאיסור הלבנת הון ומימון טרור':'/logos/anti-money-laundering.png',
+ 'רשות האוכלוסין וההגירה':'/logos/population-immigration.png',
+ 'משרד העבודה — הסדרה ואכיפה':'/logos/labor-ministry.png',
+ 'משרד הבריאות — אכיפה ופיקוח':'/logos/health-ministry.png'
 };
 const FALLBACK_MARKS={};
-function logoHtml(name,size=''){let src=ORG_LOGOS[name]||'';let cls='org-logo '+size;if(!src)return `<div class="logo-fallback ${size}">${name.split(' ').slice(0,2).join('<br>')}</div>`;return `<img class="${cls}" src="${src}" alt="לוגו ${name}" loading="lazy" onerror="this.outerHTML='<div class=&quot;logo-fallback ${size}&quot;>${name.replace(/'/g,'')}</div>'">`}
-async function load(){let a=await Promise.all([fetch('/api/cases').then(r=>r.json()),fetch('/api/orgs').then(r=>r.json()),fetch('/api/training').then(r=>r.json()),fetch('/api/version').then(r=>r.json())]);cases=a[0];profiles=a[1];training=a[2];$('version').textContent=a[3].version||'V4.7';renderOrgs()}
-function renderOrgs(){$('orgs').innerHTML=profiles.map(p=>`<div class="card" onclick='chooseOrg(${JSON.stringify(p.org)})'><div class="org-card-top">${logoHtml(p.org)}<div class="org-label"><span class="tag">רשות / גוף</span><h3>${p.org}</h3></div></div><p class="muted">${p.mandate}</p><b>בחר ←</b></div>`).join('')}
-function chooseOrg(name){selectedOrg=name;$('orgStep').classList.add('hidden');$('caseStep').classList.remove('hidden');$('orgTitle').textContent=name;$('orgHeadingLogo').innerHTML=logoHtml(name,'lg');let p=profiles.find(x=>x.org===name),t=training.find(x=>x.org===name)||{};$('profile').innerHTML=`<div class="profile-head">${logoHtml(name,'sm')}<div><b>${name}</b><div class="muted">תחום וסמכות</div></div></div><p>${p.mandate}</p><b>בסיס משפטי ציבורי</b><p class="muted">${p.legal_basis}</p><div class="domains">${p.domains.map(x=>`<span class="domain">${x}</span>`).join('')}</div>`;$('training').innerHTML=`<h3>DNA חקירתי של ${name}</h3><p>${t.investigative_dna||''}</p><b>מה ייבחן בתרגיל</b><div class="chips">${(t.focus||[]).map(x=>`<span class="chip">${x}</span>`).join('')}</div><br><b>חומרי חקירה אופייניים</b><div class="chips">${(t.evidence||[]).map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;renderLevels();renderCases();scrollTo(0,0)}
-function renderLevels(){$('levels').innerHTML=['בסיסי','בינוני','מתקדם'].map(l=>`<button class="filter ${l===selectedLevel?'active':''}" onclick='setLevel(${JSON.stringify(l)})'>${l}</button>`).join('');let t=training.find(x=>x.org===selectedOrg)||{};$('levelExplain').innerHTML=`<b>מה דורשת רמת ${selectedLevel}</b><p class="muted">${(t.level_dna||{})[selectedLevel]||''}</p>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function logoHtml(name,size=''){
+  const src=ORG_LOGOS[name]||'';
+  const fallback=`<div class="logo-fallback ${size}" aria-hidden="true">${esc(name.split(' ').slice(0,2).join(' '))}</div>`;
+  if(!src)return fallback;
+  return `<img class="org-logo ${size}" src="${esc(src)}" alt="לוגו ${esc(name)}" loading="lazy" data-fallback="${esc(name.split(' ').slice(0,2).join(' '))}" data-size="${esc(size)}" onerror="logoFallback(this)">`;
+}
+function logoFallback(img){
+  const d=document.createElement('div');
+  d.className='logo-fallback '+(img.dataset.size||'');
+  d.setAttribute('aria-hidden','true');
+  d.textContent=img.dataset.fallback||'';
+  img.replaceWith(d);
+}
+async function api(path,options){
+  let r;
+  try{r=await fetch(path,options);}
+  catch(e){throw new Error('אין חיבור לשרת. בדוק את החיבור ונסה שוב.');}
+  let d=null;
+  try{d=await r.json();}catch(e){/* non-JSON response */}
+  if(!r.ok)throw new Error((d&&d.error)||'השרת החזיר שגיאה ('+r.status+'). נסה שוב.');
+  return d;
+}
+function postJson(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+function showError(el,message,retryFn){
+  el.innerHTML='';
+  const box=document.createElement('div');box.className='error-box';box.setAttribute('role','alert');
+  const text=document.createElement('div');text.textContent=message;box.appendChild(text);
+  if(retryFn){
+    const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='נסה שוב';
+    b.onclick=()=>{el.innerHTML='';retryFn();};box.appendChild(b);
+  }
+  el.appendChild(box);
+}
+async function load(){
+  $('homeStatus').innerHTML='<div class="loading">טוען ארגונים ותיקים…</div>';
+  try{
+    const a=await Promise.all([api('/api/cases'),api('/api/orgs'),api('/api/training'),api('/api/version')]);
+    cases=a[0];profiles=a[1];training=a[2];
+    $('version').textContent=(a[3]&&a[3].version)||'V4.9';
+    $('homeStatus').innerHTML='';
+    renderOrgs();
+  }catch(e){
+    const sel=$('orgSelect');
+    sel.innerHTML='<option value="">לא נטענו ארגונים</option>';sel.disabled=true;
+    $('orgPreview').innerHTML='';$('enterOrgBtn').disabled=true;pickerOrg=null;
+    showError($('homeStatus'),e.message,load);
+  }
+}
+function renderOrgs(){
+  const sel=$('orgSelect');
+  if(!profiles.length){
+    sel.innerHTML='<option value="">לא נמצאו ארגונים</option>';sel.disabled=true;
+    $('orgPreview').innerHTML='<p class="muted">לא נמצאו ארגונים.</p>';
+    $('enterOrgBtn').disabled=true;pickerOrg=null;return;
+  }
+  sel.innerHTML=profiles.map(p=>`<option value="${esc(p.org)}">${esc(p.org)}</option>`).join('');
+  sel.disabled=false;
+  sel.onchange=()=>updateOrgPreview(sel.value);
+  const initial=profiles.some(p=>p.org===pickerOrg)?pickerOrg:(profiles.find(p=>p.org==='משטרת ישראל')||profiles[0]).org;
+  sel.value=initial;
+  updateOrgPreview(initial);
+}
+function updateOrgPreview(name){
+  const p=profiles.find(x=>x.org===name);
+  pickerOrg=p?p.org:null;
+  $('enterOrgBtn').disabled=!p;
+  if(!p){$('orgPreview').innerHTML='';return;}
+  const mandate=(p.mandate||'').trim();
+  const paragraphs=mandate.split(/(?<=[.!?])\s+(?=[א-תA-Za-z])/).map(s=>s.trim()).filter(Boolean);
+  const mandateHtml=paragraphs.length?`<div class="org-preview-mandate">${paragraphs.map(s=>`<p>${esc(s)}</p>`).join('')}</div>`:'';
+  const preview=$('orgPreview');
+  preview.innerHTML=`<div class="org-preview-head"><div class="org-preview-logo">${logoHtml(p.org,'lg')}</div><div class="org-preview-title"><span class="tag">גוף חוקר</span><h3>${esc(p.org)}</h3><div class="org-preview-rule" aria-hidden="true"></div></div></div>${mandateHtml}`;
+  preview.classList.remove('org-preview-enter');void preview.offsetWidth;preview.classList.add('org-preview-enter');
+}
+function enterSelectedOrg(){if(pickerOrg)chooseOrg(pickerOrg);}
+function paragraphsHtml(text){
+  const parts=String(text||'').trim().split(/(?<=[.!?])\s+(?=[א-תA-Za-z])/).map(s=>s.trim()).filter(Boolean);
+  return parts.length?`<div class="sheet-text">${parts.map(s=>`<p>${esc(s)}</p>`).join('')}</div>`:'';
+}
+function cleanListHtml(items,ordered){
+  const arr=(items||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  if(!arr.length)return '';
+  const tag=ordered?'ol':'ul';
+  return `<${tag} class="clean-list">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</${tag}>`;
+}
+/* Accordion headings: explanation hidden until its heading button is clicked */
+let accSeq=0;
+function accHtml(titleHtml,bodyHtml,sub=false,tag='h3'){
+  const id='accPanel'+(++accSeq);
+  return `<div class="acc-sub"><${tag} class="acc-h"><button type="button" class="acc-toggle${sub?' acc-toggle-sub':''}" aria-expanded="false" aria-controls="${id}"><span>${titleHtml}</span><span class="acc-chevron" aria-hidden="true">▾</span></button></${tag}><div class="acc-panel" id="${id}" hidden>${bodyHtml}</div></div>`;
+}
+function wrapAccordion(heading){
+  if(!heading||heading.dataset.acc)return;
+  const isSub=heading.classList.contains('sheet-sub');
+  const panel=document.createElement('div');
+  panel.className='acc-panel';panel.id='accPanel'+(++accSeq);panel.hidden=true;
+  const nodes=[];let n=heading.nextSibling;
+  while(n){
+    if(isSub&&n.nodeType===1&&n.tagName==='H4')break;
+    nodes.push(n);n=n.nextSibling;
+  }
+  nodes.forEach(x=>panel.appendChild(x));
+  heading.after(panel);
+  heading.classList.add('acc-h');heading.classList.remove('sheet-h','sheet-sub');
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='acc-toggle'+(isSub?' acc-toggle-sub':'');
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',panel.id);
+  btn.innerHTML=`<span>${heading.innerHTML}</span><span class="acc-chevron" aria-hidden="true">▾</span>`;
+  heading.innerHTML='';heading.appendChild(btn);heading.dataset.acc='1';
+}
+function initAccordions(){
+  document.querySelectorAll('.overview .sheet-h, #report .sheet-h:not(.keep-visible), #report .sheet-sub').forEach(wrapAccordion);
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.acc-toggle');
+  if(!btn)return;
+  const panel=$(btn.getAttribute('aria-controls'));
+  if(!panel)return;
+  const open=btn.getAttribute('aria-expanded')==='true';
+  btn.setAttribute('aria-expanded',String(!open));
+  panel.hidden=open;
+  panel.classList.toggle('acc-open',!open);
+  if(!open){
+    /* Reveal must be visible: the last heading on a phone opens below the
+       fold, so scroll just enough to bring the panel into view without
+       pushing the heading under the sticky header. */
+    requestAnimationFrame(()=>{
+      const panelRect=panel.getBoundingClientRect();
+      if(panelRect.bottom<=window.innerHeight)return;
+      const header=document.querySelector('header');
+      const headerH=header?header.getBoundingClientRect().height:0;
+      const headingTop=btn.getBoundingClientRect().top;
+      const needed=panelRect.bottom-window.innerHeight+16;
+      const maxScroll=Math.max(0,headingTop-headerH-8);
+      const delta=Math.min(needed,maxScroll);
+      if(delta>0){
+        const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});
+      }
+    });
+  }
+});
+function chooseOrg(name){
+  selectedOrg=name;pickerOrg=name;
+  if($('orgSelect').value!==name)$('orgSelect').value=name;
+  $('orgStep').classList.add('hidden');$('caseStep').classList.remove('hidden');
+  $('orgTitle').textContent=name;$('orgHeadingLogo').innerHTML=logoHtml(name,'lg');
+  const p=profiles.find(x=>x.org===name)||{mandate:'',legal_basis:'',domains:[]};
+  const t=training.find(x=>x.org===name)||{};
+  $('profile').innerHTML=accHtml('תחום וסמכות',paragraphsHtml(p.mandate))
+    +accHtml('בסיס משפטי ציבורי',paragraphsHtml(p.legal_basis),true,'h4')
+    +((p.domains||[]).length?accHtml('תחומי חקירה',cleanListHtml(p.domains,false),true,'h4'):'');
+  $('training').innerHTML=accHtml(`DNA חקירתי של ${esc(name)}`,paragraphsHtml(t.investigative_dna))
+    +((t.focus||[]).length?accHtml('מה ייבחן בתרגיל',cleanListHtml(t.focus,true),true,'h4'):'')
+    +((t.evidence||[]).length?accHtml('חומרי חקירה אופייניים',cleanListHtml(t.evidence,false),true,'h4'):'');
+  renderLevels();renderCases();scrollTo(0,0);
+}
+function renderLevels(){
+  $('levels').innerHTML=['בסיסי','בינוני','מתקדם'].map(l=>`<button type="button" class="filter ${l===selectedLevel?'active':''}" data-level="${esc(l)}" aria-pressed="${l===selectedLevel}">${esc(l)}</button>`).join('');
+  $('levels').querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>setLevel(b.dataset.level)));
+  const t=training.find(x=>x.org===selectedOrg)||{};
+  $('levelExplain').innerHTML=accHtml(`מה דורשת רמת ${esc(selectedLevel)}`,paragraphsHtml((t.level_dna||{})[selectedLevel]||''),true,'h4');
+}
 function setLevel(l){selectedLevel=l;renderLevels();renderCases()}
-function renderCases(){let arr=cases.filter(c=>c.org===selectedOrg&&c.level===selectedLevel);$('cases').innerHTML=arr.map(c=>`<div class="card" onclick="startCase('${c.id}')"><div class="org-card-top">${logoHtml(c.org,'sm')}<div><span class="tag">${c.level}</span><br><span class="status">${c.status}</span></div></div><h3>${c.title}</h3><p class="muted">${c.brief}</p><b>פתח תיק ←</b></div>`).join('')||'<p class="muted">צור תרחיש חדש לרמה זו.</p>'}
-async function generateCase(){$('generateBtn').disabled=true;$('genStatus').textContent='בונה תיק חקירה...';try{let r=await fetch('/api/generate-case',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({org:selectedOrg,level:selectedLevel})});let d=await r.json();if(!r.ok)throw new Error(d.error||'אירעה שגיאה');cases.unshift(d);$('genStatus').textContent='התיק מוכן.';renderCases()}catch(e){$('genStatus').textContent=e.message}finally{$('generateBtn').disabled=false}}
-function backToOrgs(){$('caseStep').classList.add('hidden');$('orgStep').classList.remove('hidden');selectedOrg=null}
-async function startCase(id){let d=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({case:id})}).then(r=>r.json());session=d.session;let c=cases.find(x=>x.id===id);activeCase=c;$('home').classList.add('hidden');$('room').classList.remove('hidden');$('roomLogo').innerHTML=logoHtml(c.org,'lg');$('org').textContent=c.org+' · '+c.level;$('personStatus').textContent=d.status;$('caseTitle').textContent=c.title;$('brief').textContent=d.case;$('legalBrief').textContent=d.legal;$('chat').innerHTML='';add(d.opening,'ai')}
-function add(t,k){let e=document.createElement('div');e.className='msg '+k;e.textContent=t;$('chat').appendChild(e);$('chat').scrollTop=$('chat').scrollHeight}
-async function sendMsg(){let t=$('input').value.trim();if(!t)return;$('input').value='';add(t,'me');let d=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session,message:t})}).then(r=>r.json());add(d.reply,'ai')}
-function bars(obj,target){target.innerHTML=Object.entries(obj||{}).map(([k,v])=>`<div><b>${k}</b> ${v}<div class="bar"><div class="fill" style="width:${v}%"></div></div></div>`).join('')}
-async function endCase(){let d=await fetch('/api/end',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session})}).then(r=>r.json());$('room').classList.add('hidden');$('report').classList.remove('hidden');if(activeCase){$('reportLogo').innerHTML=logoHtml(activeCase.org,'lg');$('reportOrgName').textContent=activeCase.org}$('overall').textContent=d.overall;$('verdict').textContent=d.verdict;$('blind').textContent=d.blind_spot;$('strengths').innerHTML=(d.strengths||[]).map(x=>`<p>✓ ${x}</p>`).join('');$('missed').innerHTML=(d.missed||[]).map(x=>`<p>• ${x}</p>`).join('');bars(d.dimensions,$('dims'));let l=d.legal_compliance||{};$('legalScore').textContent=l.score??'--';$('legalStatus').textContent=l.status||'';bars(l.dimensions,$('legalDims'));$('critical').innerHTML=(l.critical_issues||[]).map(x=>`<div class="alert">⚠ ${x}</div>`).join('')||'<p class="muted">לא זוהתה חריגה קריטית.</p>';$('goodPractice').innerHTML=(l.good_practice||[]).map(x=>`<div class="ok">✓ ${x}</div>`).join('');let o=d.organization_assessment||{};$('orgAssessment').innerHTML=`<b>${o.organization||''}</b><p class="muted">${o.summary||''}</p><div class="chips">${(o.focus||[]).map(x=>`<span class="chip">${x}</span>`).join('')}</div>`}
-load();</script></body></html>
+function renderCases(){
+  const arr=cases.filter(c=>c.org===selectedOrg&&c.level===selectedLevel);
+  $('cases').innerHTML=arr.map(c=>`<button type="button" class="card case-card" data-case="${esc(c.id)}" aria-label="פתח תיק: ${esc(c.title)}"><span class="case-card-top"><span class="tag">רמה ${esc(c.level)}</span><span class="status">${esc(c.status)}</span></span><h3>${esc(c.title)}</h3><p class="case-brief">${esc(c.brief)}</p><b class="cta">פתח תיק ←</b></button>`).join('')
+    ||'<p class="muted">אין עדיין תיקים ברמה זו. אפשר ליצור תרחיש חדש בכפתור שלמעלה.</p>';
+  $('cases').querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>startCase(b.dataset.case,b)));
+}
+async function generateCase(){
+  const btn=$('generateBtn');btn.disabled=true;
+  $('genStatus').textContent='בונה תיק חקירה… זה יכול לקחת כמה שניות.';
+  try{
+    const d=await postJson('/api/generate-case',{org:selectedOrg,level:selectedLevel});
+    cases.unshift(d);
+    $('genStatus').textContent='התיק מוכן.';
+    renderCases();
+  }catch(e){
+    $('genStatus').textContent='';
+    showError($('caseStatus'),e.message,generateCase);
+  }finally{btn.disabled=false;}
+}
+function backToOrgs(){$('caseStep').classList.add('hidden');$('orgStep').classList.remove('hidden');selectedOrg=null;if(pickerOrg){$('orgSelect').value=pickerOrg;updateOrgPreview(pickerOrg);}scrollTo(0,0)}
+async function startCase(id,btn){
+  if(starting)return;starting=true;
+  if(btn)btn.disabled=true;
+  $('caseStatus').innerHTML='<div class="loading">פותח את התיק…</div>';
+  try{
+    const d=await postJson('/api/start',{case:id});
+    session=d.session;
+    const c=cases.find(x=>x.id===id)||{org:selectedOrg,level:selectedLevel,title:''};
+    activeCase=c;
+    $('caseStatus').innerHTML='';
+    $('home').classList.add('hidden');$('room').classList.remove('hidden');
+    $('roomLogo').innerHTML=logoHtml(c.org,'lg');
+    $('org').textContent=c.org;
+    $('roomMeta').textContent=[c.title,'רמת קושי: '+c.level,d.status].filter(Boolean).join(' · ');
+    $('caseTitle').textContent=c.title||'';
+    $('brief').innerHTML=paragraphsHtml(d.case||c.brief||'');
+    $('legalBrief').innerHTML=paragraphsHtml(d.legal||'');
+    $('chat').innerHTML='';add(d.opening,'ai');
+    scrollTo(0,0);
+    if(window.matchMedia('(min-width:761px)').matches)$('input').focus();
+  }catch(e){
+    showError($('caseStatus'),e.message,()=>startCase(id,btn));
+  }finally{
+    starting=false;
+    if(btn)btn.disabled=false;
+  }
+}
+function add(t,k){
+  const e=document.createElement('div');e.className='msg '+k;
+  const speaker=document.createElement('div');speaker.className='msg-speaker';
+  speaker.textContent=k==='me'?'החוקר':(k==='error'?'שגיאה':'הנחקר');
+  const text=document.createElement('div');text.className='msg-text';text.textContent=t||'';
+  e.appendChild(speaker);e.appendChild(text);
+  $('chat').appendChild(e);$('chat').scrollTop=$('chat').scrollHeight;
+  return e;
+}
+async function sendMsg(){
+  if(sending)return;
+  const input=$('input'),t=input.value.trim();
+  if(!t)return;
+  sending=true;
+  const btn=$('sendBtn');btn.disabled=true;btn.textContent='שולח…';
+  input.value='';add(t,'me');
+  const typing=add('משיב…','ai');typing.setAttribute('aria-label','ממתין לתשובה');
+  try{
+    const d=await postJson('/api/chat',{session,message:t});
+    typing.remove();
+    add(d.reply,'ai');
+  }catch(e){
+    typing.remove();
+    add('ההודעה לא נשלחה: '+e.message+' הטקסט הוחזר לתיבת הכתיבה.','error');
+    input.value=t;
+  }finally{
+    sending=false;btn.disabled=false;btn.textContent='שלח';
+  }
+}
+function bars(obj,target){
+  const entries=Object.entries(obj||{});
+  target.innerHTML=entries.length?`<ul class="dim-list">${entries.map(([k,v])=>`<li><div class="dim-head"><b>${esc(k)}</b><span class="dim-score">${esc(v)}</span></div><div class="bar" role="img" aria-label="${esc(k)}: ${esc(v)} מתוך 100"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(v)||0))}%"></div></div></li>`).join('')}</ul>`:'<p class="muted">לא התקבל פירוט ממדים.</p>';
+}
+function reportList(items,emptyText){
+  const arr=(items||[]).map(x=>String(x||'').trim()).filter(Boolean);
+  return arr.length?cleanListHtml(arr,false):`<p class="muted">${esc(emptyText)}</p>`;
+}
+function backToCases(){
+  $('report').classList.add('hidden');$('home').classList.remove('hidden');
+  if(selectedOrg)chooseOrg(selectedOrg);else backToOrgs();
+}
+function backToOrgsFromReport(){
+  $('report').classList.add('hidden');$('home').classList.remove('hidden');
+  backToOrgs();
+}
+async function endCase(){
+  if(ending)return;ending=true;
+  const btn=$('endBtn');btn.disabled=true;btn.textContent='מכין דוח…';
+  $('roomStatus').innerHTML='';
+  try{
+    const d=await postJson('/api/end',{session});
+    $('room').classList.add('hidden');$('report').classList.remove('hidden');
+    if(activeCase){$('reportLogo').innerHTML=logoHtml(activeCase.org,'lg');$('reportOrgName').textContent=activeCase.org;$('reportMeta').textContent=[activeCase.title,'רמת קושי: '+activeCase.level].filter(Boolean).join(' · ');}
+    $('overall').textContent=d.overall??'--';$('verdict').textContent=d.verdict||'';
+    $('blind').innerHTML=paragraphsHtml(d.blind_spot||'')||'<p class="muted">לא זוהתה נקודת עיוורון מרכזית.</p>';
+    $('strengths').innerHTML=reportList(d.strengths,'לא צוינו חוזקות בדוח.');
+    $('missed').innerHTML=reportList(d.missed,'לא נותרו פערים מרכזיים על השולחן.');
+    bars(d.dimensions,$('dims'));
+    const l=d.legal_compliance||{};
+    $('legalScore').textContent=l.score??'--';$('legalStatus').textContent=l.status||'';
+    bars(l.dimensions,$('legalDims'));
+    $('critical').innerHTML=reportList(l.critical_issues,'לא זוהתה חריגה קריטית.');
+    $('goodPractice').innerHTML=reportList(l.good_practice,'לא צוינה התנהלות תקינה מיוחדת.');
+    const o=d.organization_assessment||{};
+    $('orgAssessment').innerHTML=`${o.organization?`<h4 class="sheet-sub" style="margin-top:0">${esc(o.organization)}</h4>`:''}${paragraphsHtml(o.summary||'')}${(o.focus||[]).length?accHtml('מוקדי הבחינה של הגוף',cleanListHtml(o.focus,false),true,'h4'):''}`;
+    scrollTo(0,0);
+  }catch(e){
+    showError($('roomStatus'),e.message,endCase);
+  }finally{
+    ending=false;btn.disabled=false;btn.textContent='סיים חקירה וקבל דוח הערכה';
+  }
+}
+$('input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMsg();}
+});
+initAccordions();
+load();
+</script>
+</body>
+</html>
