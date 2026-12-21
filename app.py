@@ -4,6 +4,7 @@ import random
 import time
 import re
 import urllib.request
+import threading
 from collections import defaultdict, deque
 from http.server import ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -95,8 +96,13 @@ def untouched_family_fallback(org,level,profile):
     # exist: a ready local case beats a stuck screen.
     ordered=sorted(family_candidates(org),key=lambda f:FAMILY_SEEN[org][f['key']])
     fallback=None
+    names=['נועם לוי','מיכל אדרי','אורי שדה','טל בן־דוד','הילה רוזן','עמית פרץ','רועי אלון','שני כהן','יואב מלכה','ליאת שרון','אסף דהן','מרב גולן','דור אוחיון','ענבר שפירא','גיא חדד','רותם עזריה']
     for f in ordered:
-        c={'title':fallback_title(f),'level':level,'org':org,'person':f['person'],'status':f['status'],'procedure':profile['kind'],'brief':clean_text(f['brief']),'legal':'יש לפעול לפי סמכות הגוף והדין הפומבי הרלוונטי, להגדיר את מעמד האדם ולבחון שינוי במעמד אם העובדות מצדיקות זאת.','truth':'לתרחיש קיימת אמת עובדתית קבועה. אין להסיק אשמה רק מן הפער הראשוני, וכל פרט חדש חייב להתיישב עם עובדות התיק.','facts':f"התיק כולל ציר זמן, גרסאות ומסמכים קונקרטיים. רמת {level}: {LEVEL_DNA.get(level,LEVEL_DNA['בינוני'])}"}
+        person=f['person'];brief=clean_text(f['brief'])
+        old=person.split(',')[0].strip()
+        if old and old in brief:
+            new=random.choice([n for n in names if n!=old]);brief=brief.replace(old,new);person=person.replace(old,new)
+        c={'title':fallback_title(f),'level':level,'org':org,'person':person,'status':f['status'],'procedure':profile['kind'],'brief':brief,'legal':'יש לפעול לפי סמכות הגוף והדין הפומבי הרלוונטי, להגדיר את מעמד האדם ולבחון שינוי במעמד אם העובדות מצדיקות זאת.','truth':'לתרחיש קיימת אמת עובדתית קבועה. אין להסיק אשמה רק מן הפער הראשוני, וכל פרט חדש חייב להתיישב עם עובדות התיק.','facts':f"התיק כולל ציר זמן, גרסאות ומסמכים קונקרטיים. רמת {level}: {LEVEL_DNA.get(level,LEVEL_DNA['בינוני'])}"}
         if fallback is None:fallback=(c,f['key'])
         if not case_too_similar(org,c):return c,f['key']
     return fallback if fallback else (None,None)
@@ -110,9 +116,9 @@ def ai_case(org,level,profile,f,previous,attempt):
 משפחת השראה: {f['key']}. מותר להשתמש שוב במשפחה שכבר הופיעה, אבל האירוע עצמו חייב להיות חדש: אדם אחר, מקום אחר, זמן אחר, ראיות אחרות וסתירה אחרת.
 ייעוד: {profile['mandate']}\nDNA: {pb.get('investigative_dna','')}\nחומרים אופייניים: {', '.join(training.get('evidence') or [])}\nרמה: {level} — {level_dna}
 
-כותרת: 1–3 מילים בלבד, קצרה, טבעית ומסקרנת; צירוף שלם, לא משפט שנחתך. brief 90–140 מילים, מקצועי וטבעי, עם שם ותפקיד, זמן, מקום, אירוע מוגדר, 2–4 ראיות/מסמכים, גרסה ראשונית ופער חקירתי. truth קבוע; facts 8–12 עובדות. הרמות הן עלילות שונות ולא אותה עלילה עם תוספת מורכבות. אין ביטויי מטא כגון "לא גרפי", "ברמה כללית", "ללא מידע מבצעי", "אדם מרכזי" או "בתחום הרשות". מגבלות בטיחות נשארות מאחורי הקלעים; בתיקי ביטחון/צבא אין פרטי גישה, אבטחה, אחסון, שימוש באמצעי לחימה, יעד, אמצעי, מסלול, התחמקות, שיבוש או שיטות מסווגות.
+כותרת: 1–3 מילים בלבד, קצרה, טבעית ומסקרנת; צירוף שלם, לא משפט שנחתך. brief 70–110 מילים, מקצועי וטבעי, עם שם ותפקיד, זמן, מקום, אירוע מוגדר, 2–4 ראיות/מסמכים, גרסה ראשונית ופער חקירתי. truth קבוע; facts 6–9 עובדות. הרמות הן עלילות שונות ולא אותה עלילה עם תוספת מורכבות. אין ביטויי מטא כגון "לא גרפי", "ברמה כללית", "ללא מידע מבצעי", "אדם מרכזי" או "בתחום הרשות". מגבלות בטיחות נשארות מאחורי הקלעים; בתיקי ביטחון/צבא אין פרטי גישה, אבטחה, אחסון, שימוש באמצעי לחימה, יעד, אמצעי, מסלול, התחמקות, שיבוש או שיטות מסווגות.
 החזר JSON בלבד: {json.dumps(shape,ensure_ascii=False)}'''
-    raw=fast_ai([{'role':'system','content':prompt}],900,True,25)
+    raw=fast_ai([{'role':'system','content':prompt}],650,True,25)
     if not raw:return None
     try:
         c=json.loads(raw);req=['title','person','status','brief','legal','truth','facts']
@@ -125,15 +131,39 @@ def ai_case(org,level,profile,f,previous,attempt):
         return None if case_too_similar(org,c) else c
     except Exception as e:print('PARSE',repr(e));return None
 
+POOL=defaultdict(deque);POOL_LOCK=threading.Lock();POOL_FILLING=set();POOL_TARGET=2
+def _pool_fill(org,level):
+    profile=server.ORG_PROFILES.get(org)
+    try:
+        fails=0
+        while fails<2:
+            with POOL_LOCK:
+                if len(POOL[(org,level)])>=POOL_TARGET:break
+            c=None
+            for f in family_candidates(org)[:2]:
+                c=ai_case(org,level,profile,f,recent_text(org),1)
+                if c:
+                    with POOL_LOCK:POOL[(org,level)].append((c,f['key']))
+                    break
+            if not c:fails+=1
+    finally:
+        with POOL_LOCK:POOL_FILLING.discard((org,level))
+def pool_refill(org,level):
+    with POOL_LOCK:
+        if (org,level) in POOL_FILLING or len(POOL[(org,level)])>=POOL_TARGET:return
+        POOL_FILLING.add((org,level))
+    threading.Thread(target=_pool_fill,args=(org,level),daemon=True).start()
 def resilient_generate_case(org,level='בינוני'):
+    # Instant: serve a pre-generated AI case from the pool when available,
+    # otherwise a local case immediately. AI generation refills the pool in
+    # the background, so the user never waits for the model.
     profile=server.ORG_PROFILES.get(org)
     if not profile:return None
-    previous=recent_text(org);candidates=family_candidates(org)
-    deadline=time.time()+45
-    for attempt,f in enumerate(candidates[:2],1):
-        if time.time()>deadline:break
-        c=ai_case(org,level,profile,f,previous,attempt)
-        if c:remember(org,c,f['key']);return c
+    with POOL_LOCK:
+        pooled=POOL[(org,level)].popleft() if POOL[(org,level)] else None
+    pool_refill(org,level)
+    if pooled:
+        c,key=pooled;remember(org,c,key);return c
     c,key=untouched_family_fallback(org,level,profile)
     if c:remember(org,c,key);return c
     return None
@@ -149,10 +179,12 @@ def organization_score(c,h):
 class H(server.H):
     def do_GET(self):
       p=urlparse(self.path).path
-      if p=='/api/version':return self.out({'version':VERSION,'authorities':len(server.ORG_PROFILES),'max_title_words':3,'semantic_title_validation':True,'cross_level_duplicate_guard':True,'repeat_family_allowed_new_plot_only':True,'generation_attempts':2,'recent_memory':80})
+      if p=='/api/version':return self.out({'version':VERSION,'authorities':len(server.ORG_PROFILES),'max_title_words':3,'semantic_title_validation':True,'cross_level_duplicate_guard':True,'repeat_family_allowed_new_plot_only':True,'generation_attempts':2,'generation_mode':'instant-pool','recent_memory':80})
       if p=='/api/training':return self.out([{'org':o,'investigative_dna':PLAYBOOKS.get(o,{}).get('investigative_dna',''),'focus':t.get('evaluate',[]),'evidence':t.get('evidence',[]),'level_dna':LEVEL_DNA} for o,t in ORG_TRAINING.items()])
       return super().do_GET()
 
 server.generate_case=resilient_generate_case;server.actor_prompt=organization_actor_prompt;server.score=organization_score
 if __name__=='__main__':
- os.chdir(server.ROOT);print('INVESTIGA V4.9 AUTHORITY EXPANSION');ThreadingHTTPServer(('0.0.0.0',server.PORT),H).serve_forever()
+ os.chdir(server.ROOT);print('INVESTIGA V4.9 AUTHORITY EXPANSION')
+ for _lvl in ['בסיסי','בינוני','מתקדם']:pool_refill('משטרת ישראל',_lvl)
+ ThreadingHTTPServer(('0.0.0.0',server.PORT),H).serve_forever()

@@ -673,10 +673,10 @@ async function generateCase(){
   const btn=$('generateBtn');if(btn.disabled)return;btn.disabled=true;
   const started=Date.now();
   const tick=()=>{const sec=Math.round((Date.now()-started)/1000);
-    $('genStatus').textContent='בונה תיק חקירה… עברו '+sec+' שניות. בדרך כלל זה לוקח עד כדקה.';};
+    $('genStatus').textContent='יוצר תרחיש…';;};
   tick();const timer=setInterval(tick,5000);
   try{
-    const d=await postJson('/api/generate-case',{org:selectedOrg,level:selectedLevel},75000);
+    const d=await postJson('/api/generate-case',{org:selectedOrg,level:selectedLevel},15000);
     cases.unshift(d);
     $('genStatus').textContent='התיק מוכן: '+d.title;
     renderCases();
